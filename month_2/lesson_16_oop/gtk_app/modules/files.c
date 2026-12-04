@@ -15,8 +15,8 @@ char ** get_files_arr(const char *path, char ** arr, size_t *count) {
     const char *filename;
     int fcount = 0;
 
-    // Вставляем ".."
-    arr = g_realloc(arr, (fcount+1) * sizeof(char *));
+    /* Вставляем ".." */
+    arr = g_realloc(arr, (fcount+1) * sizeof(* arr));
     if(!arr) {
         g_printerr("g_realloc error");
         g_dir_close(dir);
@@ -28,18 +28,18 @@ char ** get_files_arr(const char *path, char ** arr, size_t *count) {
     while ((filename = g_dir_read_name(dir)) != NULL) {
         char *full_path = g_build_filename(path, filename, NULL);
         if(g_file_test(full_path, G_FILE_TEST_IS_DIR)) {
-            // Добавляем / для директорий
+            /* Добавляем / для директорий */
             char * ready_path = g_strconcat(full_path, "/", NULL);
             g_free(full_path);
             full_path = ready_path;
         } else {
-            // Добавляем отступ для файлов
+            /* Добавляем отступ для файлов */
             char * ready_path = g_strconcat("    ", filename, NULL);
             g_free(full_path);
             full_path = ready_path;
         }
 
-        arr = g_realloc(arr, (fcount + 1) * sizeof(char *));
+        arr = g_realloc(arr, (fcount + 1) * sizeof(* arr));
         if(!arr) {
             g_printerr("g_realloc error");
             return NULL;
@@ -49,8 +49,8 @@ char ** get_files_arr(const char *path, char ** arr, size_t *count) {
         fcount++;
     }
 
-    // Вставляем терминатор NULL
-    arr = g_realloc(arr, (fcount + 1) * sizeof(char *));
+    /* Вставляем терминатор NULL */
+    arr = g_realloc(arr, (fcount + 1) * sizeof(* arr));
     if(!arr) {
         g_printerr("g_realloc error");
         return NULL;

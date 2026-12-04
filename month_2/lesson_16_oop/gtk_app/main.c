@@ -4,35 +4,28 @@
 const int window_height = 400;
 const int window_width = 500;
 
-static void setup_listitem (GtkListItemFactory *factory, GtkListItem *listitem) {
-    (void)factory;
+static void setup_listitem (GtkListItemFactory *factory __attribute__((unused)), GtkListItem *listitem) {
     GtkWidget *label = gtk_label_new(NULL);
     gtk_widget_set_halign(label, GTK_ALIGN_START);
     gtk_list_item_set_child (listitem, label);
 }
 
-static void bind_listitem (GtkListItemFactory *factory, GtkListItem *listitem)
-{
-    (void)factory;
+static void bind_listitem (GtkListItemFactory *factory __attribute__((unused)), GtkListItem *listitem) {
     GtkWidget* label = gtk_list_item_get_child(listitem);
 
-    // получаем данные из модели
+    /* получаем данные из модели */
     GtkStringObject* strobj = gtk_list_item_get_item (listitem);
 
-    // устанавливаем по этим данным текст метки
+    /* устанавливаем по этим данным текст метки */
     gtk_label_set_text (GTK_LABEL (label), gtk_string_object_get_string(strobj));
 }
- 
 
-
-static void app_activate(GtkApplication *app, gpointer user_data) {
-    (void)user_data;
-
+static void app_activate(GtkApplication *app, gpointer user_data __attribute__((unused))) {
     GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
     gtk_window_set_default_size (GTK_WINDOW (window), window_width, window_height);
     gtk_window_set_title (GTK_WINDOW (window), "Cur dir homework!");
     
-    // создаем контейнер GtkBox, расположение горизонтальное, padding = 10
+    /* создаем контейнер GtkBox, расположение горизонтальное, padding = 10 */
     GtkWidget* box =  gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_widget_set_valign(box, GTK_ALIGN_FILL);
 
@@ -54,18 +47,18 @@ static void app_activate(GtkApplication *app, gpointer user_data) {
         g_print(" %s\n", file_list[i]);
     }
 
-    // GtkTreeView виджет является deprecated в GTK4 !
-    // Вместо GtkTreeView используется теперь GtkListView
+    /* GtkTreeView виджет является deprecated в GTK4 !
+       Вместо GtkTreeView используется теперь GtkListView */
 
     GtkStringList* list = gtk_string_list_new((const char * const *)file_list);
     GtkSingleSelection* model = gtk_single_selection_new(G_LIST_MODEL(list)); 
     
-    // Создание фабрики для элементов списка
+    /* Создание фабрики для элементов списка */
     GtkListItemFactory* factory = gtk_signal_list_item_factory_new();
     g_signal_connect (factory, "setup", G_CALLBACK (setup_listitem), NULL);
     g_signal_connect (factory, "bind", G_CALLBACK (bind_listitem), NULL);
  
-    // Создание GtkListView
+    /* Создание GtkListView */
     GtkWidget* list_view = gtk_list_view_new(GTK_SELECTION_MODEL(model), factory);
 
     GtkWidget *scroll = gtk_scrolled_window_new();
