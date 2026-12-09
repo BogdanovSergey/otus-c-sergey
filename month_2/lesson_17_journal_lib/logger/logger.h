@@ -10,7 +10,7 @@ typedef enum {
 } log_level_t;
 
 
-int log_init(const char * filepath);
+int log_init(const char * filepath, const char * mode);
 void log_close(void);
 
 
