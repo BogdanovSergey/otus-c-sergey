@@ -8,14 +8,13 @@
 #include <confuse.h>
 
 int main(void) {
-    //const char *unix_socket_path = "/tmp/my_unix_socket";
-
-    // Reading config
+    /* Reading config */
 	static char *unix_socket_path = NULL;
     cfg_opt_t opts[] = {
 		CFG_SIMPLE_STR("unix_socket_path", &unix_socket_path),
 		CFG_END()
 	};
+    
 	cfg_t *cfg;
     cfg = cfg_init(opts, CFGF_IGNORE_UNKNOWN);
 	if (cfg_parse(cfg, "fdaemon.conf") != CFG_SUCCESS){
@@ -46,8 +45,8 @@ int main(void) {
         close(sock);
         return EXIT_FAILURE;
     }
-    char msg[1024]; /* maximum message size */
 
+    char msg[1024]; /* maximum message size */
     ssize_t n;
     ssize_t total = 0;
     for (;;) {
