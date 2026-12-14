@@ -1,0 +1,52 @@
+[2026-12-09 09:14:14.681] [INFO] [main.c:main():13] Starting 1st thread
+[2026-12-09 09:14:14.681] [DEBUG] [main.c:main():14] as12df
+[2026-12-09 09:14:14.681] [WARN] [main.c:main():15] фыва
+[2026-12-09 09:14:14.681] [ERROR] [main.c:main():16] asdf
+[2026-12-09 09:18:19.231] [INFO] [main.c:main():13] Starting 1st thread
+[2026-12-09 09:18:19.231] [DEBUG] [main.c:main():14] as12df
+[2026-12-09 09:18:19.231] [WARN] [main.c:main():15] фыва
+[2026-12-09 09:18:19.231] [ERROR] [main.c:main():16] asdf
+[2026-12-09 10:48:22.107] [INFO] [main.c:main():13] Starting 1st thread
+[2026-12-09 10:48:22.107] [DEBUG] [main.c:main():14] as12df
+[2026-12-09 10:48:22.107] [WARN] [main.c:main():15] фыва
+[2026-12-09 10:48:22.107] [ERROR] [main.c:main():16] asdf
+[2026-12-09 10:48:57.988] [INFO] [main.c:main():13] Starting 1st thread
+[2026-12-09 10:48:57.988] [DEBUG] [main.c:main():14] as12df
+[2026-12-09 10:48:57.988] [WARN] [main.c:main():15] фыва
+[2026-12-09 10:48:57.988] [ERROR] [main.c:main():16] asdf
+[2026-12-09 10:49:01.852] [INFO] [main.c:main():13] Starting 1st thread
+[2026-12-09 10:49:01.852] [DEBUG] [main.c:main():14] as12df
+[2026-12-09 10:49:01.852] [WARN] [main.c:main():15] фыва
+[2026-12-09 10:49:01.852] [ERROR] [main.c:main():16] asdf
+[2026-12-09 10:49:24.828] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:49:24.828] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:49:24.828] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:49:24.828] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:49:37.491] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:49:37.491] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:49:37.491] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:49:37.491] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:50:02.154] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:50:02.154] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:50:02.154] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:50:02.154] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:51:08.285] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:51:08.285] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:51:08.285] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:51:08.285] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:51:08.285] [ERROR] [main.c:main():26] malloc(1874919423) failed: Cannot allocate memory
+[2026-12-09 10:51:26.671] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:51:26.671] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:51:26.671] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:51:26.671] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:51:26.671] [ERROR] [main.c:main():26] malloc(9999999999999999) failed: Cannot allocate memory
+[2026-12-09 10:52:56.988] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 10:52:56.988] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 10:52:56.988] [WARN] [main.c:main():17] warn example
+[2026-12-09 10:52:56.988] [ERROR] [main.c:main():18] error example
+[2026-12-09 10:52:56.988] [ERROR] [main.c:main():26] malloc(9999999999999999) failed: Cannot allocate memory
+[2026-12-09 17:21:26.653] [INFO] [main.c:main():15] Starting 1st thread
+[2026-12-09 17:21:26.653] [DEBUG] [main.c:main():16] debug example
+[2026-12-09 17:21:26.653] [WARN] [main.c:main():17] warn example
+[2026-12-09 17:21:26.653] [ERROR] [main.c:main():18] error example
+[2026-12-09 17:21:26.653] [ERROR] [main.c:main():28] malloc(9999999999999999) failed: Cannot allocate memory
