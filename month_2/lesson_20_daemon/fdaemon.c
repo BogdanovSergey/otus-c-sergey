@@ -36,7 +36,7 @@ int main(void) {
     }
     if (pid > 0) {
         // Мы в родительском процессе
-        printf("Родитель завершается. PID ребенка: %d\n", pid);
+        printf("Started child daemon with PID: %d\n", pid);
         exit(0);  // Родитель умирает!
         //return EXIT_SUCCESS;
         // Теперь ребенок становится сиротой и его усыновляет init (PID 1)
@@ -60,9 +60,9 @@ int main(void) {
     
     // ШАГ 5: Закрываем стандартные дескрипторы
     // stdin, stdout, stderr больше не нужны демону
-    //close(0);  // stdin
-    //close(1);  // stdout  
-    //close(2);  // stderr
+    close(0);  // stdin
+    close(1);  // stdout  
+    close(2);  // stderr
     
     // Теперь мы настоящий демон!
     
