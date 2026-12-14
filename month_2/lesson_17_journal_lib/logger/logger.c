@@ -24,10 +24,10 @@ int log_init(const char * filepath, const char * mode) {
     }
     if(filePtr != NULL) {
         printf("[%s] [%s] log_init success: %s\n", timeBuf, TMSG[LOG_LEVEL_INFO], filepath);
-        return EXIT_SUCCESS;
+        return 0;
     } else {
         printf("[%s] [%s] log_init failure: %s\n", timeBuf, TMSG[LOG_LEVEL_ERROR], filepath);
-        return EXIT_FAILURE;
+        return 1;
     }
 
     

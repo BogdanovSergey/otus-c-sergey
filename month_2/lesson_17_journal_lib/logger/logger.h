@@ -14,10 +14,10 @@ int log_init(const char * filepath, const char * mode);
 void log_close(void);
 
 
-// Внутренняя функция (не вызывать напрямую!)
+/* Внутренняя функция (не вызывать напрямую!) */
 void log_write_impl(log_level_t level, const char *file, int line, const char *func, const char *message);
 
-// Публичные макросы
+/* Публичные макросы */
 #define LOG_DEBUG(msg)   log_write_impl(LOG_LEVEL_DEBUG,   __FILE__, __LINE__, __func__, msg)
 #define LOG_INFO(msg)    log_write_impl(LOG_LEVEL_INFO,    __FILE__, __LINE__, __func__, msg)
 #define LOG_WARNING(msg) log_write_impl(LOG_LEVEL_WARNING, __FILE__, __LINE__, __func__, msg)
