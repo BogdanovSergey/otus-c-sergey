@@ -91,9 +91,8 @@ int main(void) {
 	cfg_t *cfg;
     cfg = cfg_init(opts, 0);
 	if (cfg_parse(cfg, confFile) != CFG_SUCCESS){
-        cfg_free(cfg);
         perror(confFile);
-        return EXIT_FAILURE;
+        goto free_and_exit;
     }
 
     /* Создаём сокет домена AF_UNIX */
@@ -106,9 +105,8 @@ int main(void) {
     if(unix_socket_path == NULL ||
        file_to_read == NULL) {
         write_log("config error: unix_socket_path/file_to_read not set\n");
-        cfg_free(cfg);
         close(sock);
-        return EXIT_FAILURE;
+        goto free_and_exit;
     }
 
 
@@ -172,7 +170,10 @@ int main(void) {
     
     }
 
-    return EXIT_SUCCESS;
+
+free_and_exit:
+    cfg_free(cfg);
+    return EXIT_FAILURE;
 }
 
 
