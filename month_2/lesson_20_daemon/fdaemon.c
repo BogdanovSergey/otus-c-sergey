@@ -16,75 +16,33 @@
 
 char logmsg[200];
 char timeBuf[64];
-const char * logFile = "./fdaemon.log";
 const char * confFile = "./fdaemon.conf";
+static char *unix_socket_path = NULL;
+static char *file_to_read = NULL;
+static char *log_file = NULL;
+static char *pid_file = NULL;
+ 
 
+int sock;
+struct sockaddr_un sa;
+
+void daemonize(void);
+void eternal_loop(void);
+void write_pid(int pid);
 void write_log(char * msg);
+void close_descriptors(void);
 long long int read_file(char * path);
 void get_timestamp(char *buf, size_t buf_size);
 
 
 int main(void) {
-    int sock;
-    struct sockaddr_un sa;
-    
-    pid_t pid;
-    pid = fork();
-    if (pid < 0) {
-        perror("fork");
-        printf("Ошибка fork()!\n");
-        return EXIT_FAILURE;
-    }
-    
-    if (pid > 0) {
-        /* Мы в родительском процессе */
-        snprintf(logmsg, sizeof(logmsg), "Started child daemon with PID: %d", (int)pid);
-        write_log(logmsg);
-        
-        if (strlen(logmsg) + 1 < sizeof(logmsg)) {
-            strcat(logmsg, "\n");
-            fputs(logmsg, stdout);
-        }
-        exit(0); /* Родитель умирает! */
-        /* Теперь ребенок становится сиротой и его усыновляет init (PID 1) */
-    }
-    /* Теперь мы в дочернем процессе (будущий демон) */
-    
-    /* ШАГ 2: Становимся лидером новой сессии */
-    if (setsid() < 0) {
-        perror("setsid");
-        return EXIT_FAILURE;
-    }
-    /* Теперь мы полностью отвязаны от терминала! */
-    
-    /* ШАГ 3: Меняем рабочую директорию на корень */
-    /* Чтобы не держать смонтированные файловые системы */
-    /* chdir("/"); */
-    
-    /* ШАГ 4: Сбрасываем маску прав доступа */
-    umask(0);
-    
-    /* ШАГ 5: Закрываем стандартные дескрипторы */
 
-    int fd = open(logFile, O_WRONLY | O_APPEND | O_CREAT, 0644);
-    if (fd < 0) {
-        perror("open_log");
-        return EXIT_FAILURE;
-    }
-    dup2(fd, STDOUT_FILENO);
-    dup2(fd, STDERR_FILENO);
-    if (fd > 2) close(fd);
-
-    /* SIG_IGN - ignore closed socket */
-    signal(SIGPIPE, SIG_IGN);
-
-
-    /* Reading config */
-	static char *unix_socket_path = NULL;
-    static char *file_to_read = NULL;
+    /* Read config */
     cfg_opt_t opts[] = {
 		CFG_SIMPLE_STR("unix_socket_path", &unix_socket_path),
 		CFG_SIMPLE_STR("file_to_read", &file_to_read),
+        CFG_SIMPLE_STR("pid_file", &pid_file),
+        CFG_SIMPLE_STR("log_file", &log_file),
 		CFG_END()
 	};
 
@@ -94,6 +52,9 @@ int main(void) {
         perror(confFile);
         goto free_and_exit;
     }
+
+    /* Переходим в daemon-режим*/
+    daemonize();
 
     /* Создаём сокет домена AF_UNIX */
     sock = socket(AF_UNIX, SOCK_STREAM, 0);
@@ -109,10 +70,10 @@ int main(void) {
         goto free_and_exit;
     }
 
-
     memset(&sa, 0, sizeof(sa));
     sa.sun_family = AF_UNIX;
-    strncpy(sa.sun_path, unix_socket_path, sizeof(sa.sun_path) - 1);
+    strlcpy(sa.sun_path, unix_socket_path, sizeof(sa.sun_path));
+
 
     /* Привязываем сокет к адресу */
     unlink(unix_socket_path);
@@ -133,21 +94,81 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    for (;;) {
+    /* Обслуживание сокета */
+    eternal_loop();
+
+
+free_and_exit:
+    cfg_free(cfg);
+    unlink(pid_file);
+    return EXIT_FAILURE;
+}
+
+
+void daemonize(void) {
+     pid_t pid;
+
+    /* Сбрасываем маску прав доступа */
+    umask(0);
+
+    /* SIG_IGN - ignore closed socket */
+    signal(SIGPIPE, SIG_IGN);
+
+    pid = fork();
+    if (pid < 0) {
+        write_log("Ошибка fork()!");
+        exit(1);
+    }
+    
+    if (pid > 0) {
+        /* Мы в родительском процессе */
+        snprintf(logmsg, sizeof(logmsg), "Started child daemon with PID: %d", (int)pid);
+        write_log(logmsg);
+        write_pid((int)pid);
+        
+        if (strlen(logmsg) + 1 < sizeof(logmsg)) {
+            strcat(logmsg, "\n");
+            fputs(logmsg, stdout);
+        }
+        exit(0); /* Родитель умирает! */
+        /* Теперь ребенок становится сиротой и его усыновляет init (PID 1) */
+    }
+
+    /* Теперь мы в дочернем процессе (будущий демон) */
+    /* Становимся лидером новой сессии */
+    if (setsid() < 0) {
+        write_log("Ошибка setsid()");
+        _exit(1);
+    }
+    /* Теперь мы полностью отвязаны от терминала! */
+    
+    /* Меняем рабочую директорию на корень */
+    /* Чтобы не держать смонтированные файловые системы */
+    if (chdir("/") < 0) {
+        write_log("Ошибка chdir");
+        exit(1);
+    }
+
+    /* Закрываем стандартные дескрипторы */
+    close_descriptors();
+
+}
+
+void eternal_loop(void) {
+  for (;;) {
         write_log("Waiting connection...");
 
         socklen_t len = sizeof(sa);
         int client = accept(sock, (struct sockaddr *)&sa, &len);
         if (client < 0) {
             perror("accept");
-            return EXIT_FAILURE;
+            exit(1);
 
         } else {
             write_log("New client connected...");
         }
+        
         /* read/write через client */
-
-
         char msg[256];
         long long int size = read_file(file_to_read);
         if(size < 0) {
@@ -156,26 +177,29 @@ int main(void) {
             snprintf(msg, sizeof(msg), "File %s is %lld bytes\n", file_to_read, (long long) size);
         }
         
-
         ssize_t n = write(client, msg, strlen(msg));
 
         if (n < 0) {
             perror("write");
         }
 
-
         write_log("Connected closed");
         close(client);
 
-    
     }
-
-
-free_and_exit:
-    cfg_free(cfg);
-    return EXIT_FAILURE;
 }
 
+
+void close_descriptors(void) {
+    int fd = open(log_file, O_WRONLY | O_APPEND | O_CREAT, 0666);
+    if (fd < 0) {
+        perror("open_log");
+        exit(1);
+    }
+    dup2(fd, STDOUT_FILENO);
+    dup2(fd, STDERR_FILENO);
+    if (fd > 2) close(fd);
+}
 
 long long int read_file(char * path) {
     snprintf(logmsg, sizeof(logmsg), "Reading file: %s", path);
@@ -191,7 +215,7 @@ long long int read_file(char * path) {
 
 
 void write_log(char * msg) {
-    FILE *f = fopen(logFile, "a");
+    FILE *f = fopen(log_file, "a");
     if(f == NULL) {
         perror("fopen");
         return;
@@ -201,6 +225,11 @@ void write_log(char * msg) {
     fclose(f);
 }
 
+void write_pid(int pid) {
+    FILE *f = fopen(pid_file, "w+");
+    fprintf(f,"%d", pid);
+    fclose(f);
+}
 
 void get_timestamp(char *buf, size_t buf_size) {
     if (buf == NULL || buf_size == 0) return;
@@ -222,3 +251,4 @@ void get_timestamp(char *buf, size_t buf_size) {
         snprintf(buf + len, buf_size - len, ".%03ld", ts.tv_nsec / 1000000);
     }
 }
+
