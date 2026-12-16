@@ -53,8 +53,18 @@ int main(void) {
         goto free_and_exit;
     }
 
+    // Простая проверка конфиг-параметров
+    if(unix_socket_path == NULL ||
+       file_to_read == NULL ||
+       pid_file == NULL ||
+       log_file == NULL) {
+        fprintf(stderr, "config params error\n");
+        goto free_and_exit;
+    }
+
     /* Переходим в daemon-режим*/
     daemonize();
+
 
     /* Создаём сокет домена AF_UNIX */
     sock = socket(AF_UNIX, SOCK_STREAM, 0);
@@ -63,12 +73,6 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    if(unix_socket_path == NULL ||
-       file_to_read == NULL) {
-        write_log("config error: unix_socket_path/file_to_read not set\n");
-        close(sock);
-        goto free_and_exit;
-    }
 
     memset(&sa, 0, sizeof(sa));
     sa.sun_family = AF_UNIX;
@@ -100,7 +104,9 @@ int main(void) {
 
 free_and_exit:
     cfg_free(cfg);
-    unlink(pid_file);
+    if(pid_file) {
+        unlink(pid_file);
+    }
     return EXIT_FAILURE;
 }
 
@@ -227,6 +233,10 @@ void write_log(char * msg) {
 
 void write_pid(int pid) {
     FILE *f = fopen(pid_file, "w+");
+    if(f == NULL) {
+        perror(pid_file);
+        return;
+    }
     fprintf(f,"%d", pid);
     fclose(f);
 }
